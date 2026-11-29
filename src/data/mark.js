@@ -1,6 +1,6 @@
 // JGA isotipo: each letter is a ribbon that folds over itself; the shading
 // shows which face of the ribbon is up and where it turns. Copied from the
-// patient site (atlas-ent, src/data/mark.js): change it there first.
+// patient site (repository info, src/data/mark.js): change it there first.
 //
 // Drawn in a 1500 x 570 box, then scaled to a height of 100.
 

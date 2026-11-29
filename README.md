@@ -7,9 +7,9 @@ Forma parte de tres sitios con el mismo diseño:
 
 | Sitio | Dominio | Repositorio |
 |---|---|---|
-| Página profesional (este) | `jgarciaarteaga.pro` | Website |
-| Información para pacientes | `info.jgarciaarteaga.pro` | atlas-ent |
-| Trayectoria / CV | `bio.jgarciaarteaga.pro` | Portfolio |
+| Página profesional (este) | `jgarciaarteaga.pro` | website |
+| Información para pacientes | `info.jgarciaarteaga.pro` | info |
+| Trayectoria / CV | `bio.jgarciaarteaga.pro` | bio |
 
 Español en `/` (el idioma en que se busca en Huelva) e inglés en `/en/`.
 
@@ -23,9 +23,9 @@ Español en `/` (el idioma en que se busca en Huelva) e inglés en `/en/`.
 - `src/assets/hospital-quironsalud-huelva.jpg`: foto de la fachada, retocada (fachada y calle uniformes, sin transeúntes, sin el coche aparcado del borde).
 - `src/assets/hospital-quironsalud-huelva-holo.jpg`: la misma foto como holograma (contornos del edificio), que es la que muestra la página. Se regenera con `python3 scripts/make-holo-photo.py src/assets/hospital-quironsalud-huelva.jpg src/assets/hospital-quironsalud-huelva-holo.jpg` (necesita `opencv-python-headless`).
 
-- Holograma de la cabecera: es el del sitio para pacientes en pequeño, sin interacción y con un vaivén lento. `src/scripts/holo.js` es copia de atlas-ent; `src/assets/holo-head.bin` es su `src/assets/head.bin` y `src/assets/holo-skeleton.bin` sale de `node scripts/bake-anatomy.mjs assets/atlas.glb <destino> bone` (en atlas-ent; licencia CC BY-SA, citada en el aviso legal). `src/assets/holo-head.webp` es la foto que se ve mientras carga, sin WebGL o con «reducir movimiento» (`scripts/make-holo-photo.mjs` en atlas-ent).
+- Holograma de la cabecera: es el del sitio para pacientes en pequeño, sin interacción y con un vaivén lento. `src/scripts/holo.js` es copia de info; `src/assets/holo-head.bin` es su `src/assets/head.bin` y `src/assets/holo-skeleton.bin` sale de `node scripts/bake-anatomy.mjs assets/atlas.glb <destino> bone` (en info; licencia CC BY-SA, citada en el aviso legal). `src/assets/holo-head.webp` es la foto que se ve mientras carga, sin WebGL o con «reducir movimiento» (`scripts/make-holo-photo.mjs` en info).
 
-El estilo, el logotipo, el cursor y el modo claro/oscuro son copia de atlas-ent (`src/styles/global.css`, `src/data/mark.js`, `src/scripts/`): si cambian allí, se copian aquí.
+El estilo, el logotipo, el cursor y el modo claro/oscuro son copia de info (`src/styles/global.css`, `src/data/mark.js`, `src/scripts/`): si cambian allí, se copian aquí.
 
 ## Desarrollo
 
@@ -35,24 +35,18 @@ npm run dev      # http://localhost:4321
 npm run build    # genera dist/
 ```
 
-## Puesta en marcha: mover el dominio
+## Los sitios en Netlify
 
-Hoy en Netlify, el proyecto **atlas-ent** sirve `jgarciaarteaga.pro` y el proyecto **jgarciaarteaga** sirve `bio.jgarciaarteaga.pro`.
-Los cambios de código ya están hechos en la rama `ccr-627d6ce7-hz4b76` de cada repositorio (atlas-ent pasa a `info.`, la Bio enlaza los dos sitios); se fusionan en `main` en el paso indicado.
+| Proyecto de Netlify | Dominio | Repositorio | Rama publicada |
+|---|---|---|---|
+| `webjga` | `jgarciaarteaga.pro` (y `www`) | website | `main` |
+| `infojga` | `info.jgarciaarteaga.pro` | info | `main` |
+| `biojga` | `bio.jgarciaarteaga.pro` | bio | `main` |
+| (por crear) | `brand.jgarciaarteaga.pro`, privado | brand | `main` |
 
-1. **Información para pacientes en `info.`** (proyecto atlas-ent)
-   - *Domain management → Add a domain*: `info.jgarciaarteaga.pro`. Si el dominio usa Netlify DNS, el registro se crea solo; si no, crear en el proveedor del dominio un `CNAME` de `info` a `atlas-ent.netlify.app`.
-   - Esperar a que el certificado HTTPS cubra `info.` y, en ese dominio, *Options → Set as primary domain*. Desde ese momento `jgarciaarteaga.pro` redirige a `info.`.
-   - Fusionar la rama de atlas-ent en `main`.
-2. **Proyecto nuevo para esta web**
-   - Fusionar esta rama en `main`.
-   - *Add new project → Import an existing project → GitHub → Website*. La configuración se lee de `netlify.toml`. Revisar la web en la dirección `….netlify.app` que asigna Netlify.
-3. **Cambio de dominio** (un par de minutos sin servicio en el dominio principal)
-   - En atlas-ent, *Domain management*: quitar `jgarciaarteaga.pro` y `www.jgarciaarteaga.pro` (*Options → Remove domain*).
-   - En el proyecto nuevo, *Add a domain*: `jgarciaarteaga.pro` (y `www`). Como todo sigue en Netlify, no hay que tocar las DNS de esos dos.
-   - Fusionar la rama de la Bio (Portfolio) en `main`.
-   - `netlify.toml` redirige con 301 las direcciones antiguas (`/es/zonas/…`, `/en/areas/…`, `/es/`, avisos legales) a su nuevo sitio, así no se pierde posicionamiento.
-4. **Google Search Console**: verificar el dominio (propiedad de tipo *Dominio*, cubre también `info.` y `bio.`), enviar `https://jgarciaarteaga.pro/sitemap-index.xml` y `https://info.jgarciaarteaga.pro/sitemap-index.xml`, y pasar la portada por la prueba de resultados enriquecidos.
+El paso del dominio principal a esta web ya está hecho. `netlify.toml` redirige con 301 las direcciones antiguas del sitio para pacientes (`/es/zonas/…`, `/en/areas/…`, `/es/`, avisos legales, `/holo/…`, `/firma/…`) a `info.`, así no se pierde posicionamiento ni se rompe la imagen de la firma de correo.
+
+**Google Search Console**: verificar el dominio (propiedad de tipo *Dominio*, cubre también `info.` y `bio.`), enviar `https://jgarciaarteaga.pro/sitemap-index.xml` y `https://info.jgarciaarteaga.pro/sitemap-index.xml`, y pasar la portada por la prueba de resultados enriquecidos.
 
 ## SEO local: lo que no está en el código
 

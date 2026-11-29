@@ -53,6 +53,14 @@
   status = 301
   force = true
 
+# The Gmail signature loads its picture from /firma/ on this domain; the
+# files live on the patient site.
+[[redirects]]
+  from = "/firma/*"
+  to = "https://info.jgarciaarteaga.pro/firma/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
