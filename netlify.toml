@@ -53,6 +53,14 @@
   status = 301
   force = true
 
+# Email signature picture: emails already sent and signatures already set up
+# in Gmail load it from this domain.
+[[redirects]]
+  from = "/firma/*"
+  to = "https://info.jgarciaarteaga.pro/firma/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

@@ -51,7 +51,7 @@ Los cambios de código ya están hechos en la rama `ccr-627d6ce7-hz4b76` de cada
    - En atlas-ent, *Domain management*: quitar `jgarciaarteaga.pro` y `www.jgarciaarteaga.pro` (*Options → Remove domain*).
    - En el proyecto nuevo, *Add a domain*: `jgarciaarteaga.pro` (y `www`). Como todo sigue en Netlify, no hay que tocar las DNS de esos dos.
    - Fusionar la rama de la Bio (Portfolio) en `main`.
-   - `netlify.toml` redirige con 301 las direcciones antiguas (`/es/zonas/…`, `/en/areas/…`, `/es/`, avisos legales) a su nuevo sitio, así no se pierde posicionamiento.
+   - `netlify.toml` redirige con 301 las direcciones antiguas (`/es/zonas/…`, `/en/areas/…`, `/es/`, avisos legales) a su nuevo sitio, así no se pierde posicionamiento. También redirige `/firma/…` a `info.`, para que la imagen de las firmas de correo ya enviadas o configuradas en Gmail siga cargando.
 4. **Google Search Console**: verificar el dominio (propiedad de tipo *Dominio*, cubre también `info.` y `bio.`), enviar `https://jgarciaarteaga.pro/sitemap-index.xml` y `https://info.jgarciaarteaga.pro/sitemap-index.xml`, y pasar la portada por la prueba de resultados enriquecidos.
 
 ## SEO local: lo que no está en el código
