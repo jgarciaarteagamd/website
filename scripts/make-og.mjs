@@ -1,5 +1,5 @@
 // Renders the social sharing images (public/og.jpg and public/og-en.jpg, 1200×630)
-// in the same style as the patient site's banners (atlas-ent/scripts/make-banners.mjs).
+// in the same style as the patient site's banners (info, scripts/make-banners.mjs).
 // Usage: npm run og   (needs Playwright with a Chromium build and `npm install` for the fonts)
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

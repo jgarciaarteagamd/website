@@ -1,7 +1,7 @@
-/* Same look as the patient site (atlas-ent, src/styles/global.css) and the Bio:
+/* Same look as the patient site (repository info, src/styles/global.css) and the Bio:
    a dark "projection room" theme plus a light "printed plate" theme chosen with
    the header switch (scripts/theme.js). Cyan is the hologram light, amber marks
-   what the visitor can act on. Keep the tokens in sync with atlas-ent. */
+   what the visitor can act on. Keep the tokens in sync with info. */
 :root,
 .theme-dark {
   --void: #03070c;
