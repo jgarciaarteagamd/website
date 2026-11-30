@@ -1,0 +1,401 @@
+---
+// Online hearing check: every step is rendered here and src/scripts/hearing-check.ts moves
+// between them, plays the tones and works out the result. Nothing leaves the browser.
+import { hearingText } from '../i18n/hearing';
+import { RED_FLAGS } from '../lib/hearing/assess';
+import { paths } from '../i18n/ui';
+import type { Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = hearingText[lang];
+const back = `← ${t.back}`;
+---
+
+<section class="wrap hc-page">
+  <div class="hc cut" data-hc data-book={`${paths.home(lang)}#cita`}>
+    <script type="application/json" data-hc-text set:html={JSON.stringify(t)} />
+
+    <div class="hc-screen no-print">
+      <section data-step="intro">
+        <p class="label">{t.label}</p>
+        <h1>{t.introTitle}</h1>
+        <p class="hc-lead">{t.introNeed}</p>
+        <ol class="hc-list">
+          {t.introSteps.map((s, i) => <li><span class="num">0{i + 1}</span><span>{s}</span></li>)}
+        </ol>
+        <p class="hc-note">{t.disclaimer}</p>
+        <p class="hc-small">{t.privacy} {t.adults}</p>
+        <label class="hc-accept">
+          <input type="checkbox" data-accept />
+          <span>{t.accept}</span>
+        </label>
+        <button type="button" class="button hc-main" data-action="start" disabled>{t.start}</button>
+      </section>
+
+      <section data-step="q" hidden>
+        <button type="button" class="hc-back" data-action="q-back">{back}</button>
+        <div class="hc-counter">
+          <p class="label" data-q-counter></p>
+          <div class="hc-bar"><span data-q-bar></span></div>
+        </div>
+        <h2 tabindex="-1" data-q-title></h2>
+        <div class="hc-choices" data-q-options></div>
+      </section>
+
+      <section data-step="flags" hidden>
+        <button type="button" class="hc-back" data-action="flags-back">{back}</button>
+        <h2 tabindex="-1">{t.flagsTitle}</h2>
+        <div data-flags-list>
+          <p class="hc-lead">{t.flagsHint}</p>
+          <div class="hc-flags">
+            {RED_FLAGS.map((f) => (
+              <label class="hc-flag">
+                <input type="checkbox" value={f} data-flag />
+                <span>{t.flags[f]}</span>
+              </label>
+            ))}
+          </div>
+          <div class="hc-row">
+            <button type="button" class="hc-choice" data-action="flags-none">{t.flagsNone}</button>
+            <button type="button" class="button hc-main" data-action="flags-confirm" disabled>{t.continue}</button>
+          </div>
+        </div>
+        <div data-flags-urgent hidden>
+          <div class="hc-urgent" role="alert">
+            <p class="hc-urgent-title">{t.urgentTitle}</p>
+            <p>{t.urgentBody}</p>
+          </div>
+          <button type="button" class="button hc-main" data-go="quiet">{t.continue}</button>
+        </div>
+      </section>
+
+      <section data-step="quiet" hidden>
+        <button type="button" class="hc-back" data-go="flags">{back}</button>
+        <h2 tabindex="-1">{t.quietTitle}</h2>
+        <p class="hc-lead">{t.quietBody}</p>
+        <button type="button" class="button hc-main" data-go="hp">{t.quietOk}</button>
+      </section>
+
+      <section data-step="hp" hidden>
+        <button type="button" class="hc-back" data-go="quiet">{back}</button>
+        <h2 tabindex="-1">{t.hpTitle}</h2>
+        <div class="hc-choices two">
+          <button type="button" class="hc-choice" data-transducer="circumaural" aria-pressed="false">{t.hpOver}</button>
+          <button type="button" class="hc-choice" data-transducer="earbuds" aria-pressed="false">{t.hpIn}</button>
+        </div>
+        <p class="hc-small">{t.hpHint}</p>
+        <h3>{t.connTitle}</h3>
+        <div class="hc-choices two">
+          <button type="button" class="hc-choice" data-connection="wired" aria-pressed="false">{t.connWired}</button>
+          <button type="button" class="hc-choice" data-connection="wireless" aria-pressed="false">{t.connWireless}</button>
+        </div>
+        <p class="hc-small">{t.connHint}</p>
+        <button type="button" class="button hc-main" data-action="hp-next" disabled>{t.next}</button>
+      </section>
+
+      <section data-step="volume" hidden>
+        <button type="button" class="hc-back" data-go="hp">{back}</button>
+        <h2 tabindex="-1">{t.volTitle}</h2>
+        <p class="hc-lead">{t.volBody}</p>
+        <button type="button" class="hc-play" data-action="volume-toggle" data-play={t.volPlay} data-stop={t.volStop}>
+          <span class="hc-play-icon" aria-hidden="true"></span><span data-label>{t.volPlay}</span>
+        </button>
+        <p class="hc-strong">{t.volKeep}</p>
+        <p class="hc-small">{t.volIphone}</p>
+        <button type="button" class="button hc-main" data-action="volume-done" disabled>{t.volDone}</button>
+      </section>
+
+      <section data-step="channels" hidden>
+        <button type="button" class="hc-back" data-go="volume">{back}</button>
+        <h2 tabindex="-1">{t.chTitle}</h2>
+        <p class="hc-lead">{t.chBody}</p>
+        <p class="label" data-ch-counter></p>
+        <div data-ch-play-area>
+          <button type="button" class="hc-play" data-action="channel-play">
+            <span class="hc-play-icon" aria-hidden="true"></span><span>{t.chPlay}</span>
+          </button>
+          <div data-ch-question hidden>
+            <p class="hc-strong">{t.chQuestion}</p>
+            <div class="hc-choices three">
+              <button type="button" class="hc-choice" data-channel="left">{t.chLeft}</button>
+              <button type="button" class="hc-choice" data-channel="both">{t.chBoth}</button>
+              <button type="button" class="hc-choice" data-channel="right">{t.chRight}</button>
+            </div>
+          </div>
+        </div>
+        <div data-ch-wrong hidden>
+          <p class="hc-note" role="alert">{t.chWrong}</p>
+          <button type="button" class="button hc-main" data-action="channel-reset">{t.chAgain}</button>
+        </div>
+      </section>
+
+      <section data-step="instructions" hidden>
+        <button type="button" class="hc-back" data-go="channels">{back}</button>
+        <h2 tabindex="-1">{t.insTitle}</h2>
+        <ul class="hc-checks">
+          {t.insBody.map((s) => <li>{s}</li>)}
+        </ul>
+        <button type="button" class="button hc-main" data-action="test-start">{t.insStart}</button>
+      </section>
+
+      <section data-step="test" hidden>
+        <h2 class="sr" tabindex="-1">{t.testButton}</h2>
+        <p class="hc-lead">{t.testInstructions}</p>
+        <div class="hc-test">
+          <button type="button" class="hc-hear" data-hear>{t.testButton}</button>
+          <div class="hc-progress">
+            <div class="hc-bar"><span data-test-bar></span></div>
+            <p class="hc-small" data-test-progress aria-live="polite"></p>
+          </div>
+        </div>
+        <button type="button" class="hc-back" data-action="test-cancel">■ {t.testCancel}</button>
+      </section>
+
+      <section data-step="result" hidden>
+        <p class="label">{t.resTitle}</p>
+        <div data-result></div>
+        <p class="hc-small">{t.disclaimer}</p>
+        <p class="hc-small">{t.printHint}</p>
+        <div class="hc-actions">
+          <a class="button" href={`${paths.home(lang)}#cita`}>{t.book}</a>
+          <button type="button" class="hc-ghost" data-action="print">{t.print}</button>
+          <button type="button" class="hc-ghost" data-action="repeat">{t.repeat}</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="hc-sheet" data-sheet></div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/hearing-check.ts';
+</script>
+
+<style>
+  .hc-page { padding-block: 40px 72px; }
+  .hc {
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 32px;
+    border: 1px solid var(--holo-line);
+    background: color-mix(in srgb, var(--void-2) 60%, transparent);
+  }
+  [data-step] { display: grid; gap: 18px; }
+  [data-step] > * { margin: 0; }
+  .hc h1 { font-size: var(--step-3); }
+  .hc h2 { font-size: var(--step-2); color: var(--holo); text-shadow: 0 0 16px var(--glow); }
+  .hc h2:focus { outline: none; }
+  .hc h3 { font-size: var(--step-1); margin-top: 8px; }
+  .hc-lead { color: var(--ink-soft); }
+  .hc-small { font-size: 0.85rem; color: var(--ink-soft); }
+  .hc-strong { font-weight: 600; color: var(--ink-strong); }
+  .num { font-family: var(--display); color: var(--flare); font-size: 1.2rem; }
+  .hc-list { list-style: none; margin: 0; padding: 0; }
+  .hc-list li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--holo-line);
+  }
+  .hc-checks { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  .hc-checks li::marker { color: var(--holo); }
+  .hc-note {
+    padding: 12px 16px;
+    border-left: 2px solid var(--flare);
+    background: color-mix(in srgb, var(--flare) 8%, transparent);
+    font-size: 0.92rem;
+  }
+  .hc-urgent {
+    padding: 14px 16px;
+    border: 1px solid #ff6b81;
+    border-left-width: 3px;
+    background: color-mix(in srgb, #ff6b81 10%, transparent);
+    display: grid;
+    gap: 6px;
+  }
+  .hc-urgent p { margin: 0; }
+  .hc-urgent-title { font-family: var(--display); font-size: 1.15rem; font-weight: 700; color: var(--ink-strong); }
+  .hc-accept { display: flex; gap: 12px; align-items: flex-start; font-size: 0.95rem; }
+  .hc-accept input, .hc-flag input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--holo); }
+  .hc-main { justify-content: center; width: 100%; padding-block: 15px; font-size: 0.95rem; }
+  .button:disabled { opacity: 0.4; cursor: not-allowed; background: var(--holo); }
+  .hc-back {
+    justify-self: start;
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    font: inherit;
+    font-family: var(--label);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .hc-back:hover { color: var(--flare); }
+  .hc-counter { display: grid; justify-items: center; gap: 8px; }
+  .hc-bar { width: 100%; height: 6px; background: var(--holo-line); overflow: hidden; }
+  .hc-counter .hc-bar { width: 120px; }
+  .hc-bar span { display: block; height: 100%; width: 0; background: var(--holo); transition: width 0.3s; }
+  [data-step='q'] h2 { text-align: center; min-height: 3.5em; }
+  .hc-choices { display: grid; gap: 10px; }
+  .hc-choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hc-choices.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hc-choice {
+    font: inherit;
+    font-weight: 500;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--holo) 6%, transparent);
+    border: 1px solid var(--holo-line);
+    padding: 15px 14px;
+    text-align: center;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .hc-choice:hover { border-color: var(--holo); }
+  .hc-choice[aria-pressed='true'] { background: var(--holo); color: var(--void); border-color: var(--holo); }
+  .hc-flags { display: grid; gap: 8px; margin-top: 12px; }
+  .hc-flag {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid var(--holo-line);
+  }
+  .hc-flag:has(input:checked) { border-color: #ff6b81; background: color-mix(in srgb, #ff6b81 8%, transparent); }
+  .hc-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .hc-row .hc-main { padding-block: 0; }
+  [data-flags-urgent] { display: grid; gap: 18px; }
+  [data-flags-urgent][hidden] { display: none; }
+  .hc-play {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 20px;
+    font: inherit;
+    font-family: var(--display);
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    color: var(--holo);
+    background: color-mix(in srgb, var(--holo) 8%, transparent);
+    border: 1px solid var(--holo);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .hc-play:hover { color: var(--flare); border-color: var(--flare); }
+  .hc-play-icon {
+    width: 0;
+    height: 0;
+    border-left: 14px solid currentColor;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+  }
+  .hc-play.on .hc-play-icon { width: 14px; height: 14px; border: 0; background: currentColor; }
+  [data-ch-play-area], [data-ch-question], [data-ch-wrong] { display: grid; gap: 14px; }
+  [data-ch-question][hidden], [data-ch-wrong][hidden], [data-ch-play-area][hidden] { display: none; }
+  .hc-test { display: grid; justify-items: center; gap: 22px; padding-block: 12px; }
+  .hc-hear {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    font: inherit;
+    font-family: var(--display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--void);
+    background: var(--holo);
+    border: 8px solid color-mix(in srgb, var(--holo) 35%, transparent);
+    background-clip: padding-box;
+    box-shadow: 0 0 40px var(--glow);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.1s, background-color 0.15s;
+  }
+  .hc-hear:active, .hc-hear.pressed { transform: scale(0.95); background-color: var(--flare); }
+  .hc-progress { width: 100%; max-width: 300px; display: grid; gap: 6px; text-align: center; }
+  .hc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hc-ghost {
+    font: inherit;
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--holo);
+    background: none;
+    border: 1px solid var(--holo-line);
+    padding: 10px 16px;
+  }
+  .hc-ghost:hover { color: var(--flare); border-color: var(--flare); }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Result (built by the script) */
+  .hc :global(.hc-rec) { display: grid; gap: 8px; text-align: center; }
+  .hc :global(.hc-rec h2) { font-size: var(--step-3); }
+  .hc :global(.hc-rec p) { margin: 0; color: var(--ink-soft); }
+  .hc :global(.hc-ears) { display: grid; gap: 12px; margin-top: 18px; }
+  .hc :global(.hc-ear) { border: 1px solid var(--holo-line); padding: 14px 16px; display: grid; gap: 10px; }
+  .hc :global(.hc-ear-head) { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .hc :global(.hc-ear-head h3) { margin: 0; font-size: 1.1rem; }
+  .hc :global(.hc-ear-head .right) { color: #ff6b81; }
+  .hc :global(.hc-ear-head .left) { color: #6ba8ff; }
+  :global([data-theme='light']) .hc :global(.hc-ear-head .right) { color: #c8102e; }
+  :global([data-theme='light']) .hc :global(.hc-ear-head .left) { color: #1d4ed8; }
+  .hc :global(.hc-ear-cat) { font-weight: 600; text-align: right; }
+  .hc :global(.hc-gauge) { position: relative; padding-top: 12px; }
+  .hc :global(.hc-gauge-bands) { display: flex; height: 10px; }
+  .hc :global(.hc-gauge-bands span) { flex: 1; }
+  .hc :global(.hc-gauge-bands span:nth-child(1)) { background: #2fbf8f; }
+  .hc :global(.hc-gauge-bands span:nth-child(2)) { background: #f5b83d; }
+  .hc :global(.hc-gauge-bands span:nth-child(3)) { background: #ef5a6f; }
+  .hc :global(.hc-gauge-mark) {
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 10px solid var(--ink-strong);
+  }
+  .hc :global(.hc-gauge-labels) { display: flex; font-size: 0.72rem; color: var(--ink-soft); margin-top: 4px; }
+  .hc :global(.hc-gauge-labels span) { flex: 1; }
+  .hc :global(.hc-gauge-labels span:nth-child(2)) { text-align: center; }
+  .hc :global(.hc-gauge-labels span:nth-child(3)) { text-align: right; }
+  .hc :global(.hc-reasons) { margin: 18px 0 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 0.95rem; }
+
+  /* Printed sheet: only on paper */
+  .hc-sheet { display: none; }
+  @media (max-width: 560px) {
+    .hc { padding: 20px; }
+    .hc-choices.two { grid-template-columns: 1fr; }
+    .hc-row { grid-template-columns: 1fr; }
+    .hc-row .hc-main { padding-block: 15px; }
+    .hc-hear { width: 170px; height: 170px; }
+  }
+  @media print {
+    .hc-page { padding: 0; }
+    .hc { max-width: none; padding: 0; border: 0; background: none; clip-path: none; }
+    .hc-sheet { display: block; color: #000; font-size: 10pt; }
+    .hc-sheet :global(h1) { font-size: 15pt; margin-bottom: 4pt; }
+    .hc-sheet :global(h2) { font-size: 12pt; margin: 12pt 0 4pt; color: #000; text-shadow: none; }
+    .hc-sheet :global(p) { margin: 0 0 4pt; }
+    .hc-sheet :global(table) { border-collapse: collapse; margin: 4pt 0 8pt; }
+    .hc-sheet :global(th), .hc-sheet :global(td) { border: 1px solid #999; padding: 3pt 8pt; text-align: center; }
+    .hc-sheet :global(th:first-child), .hc-sheet :global(td:first-child) { text-align: left; }
+    .hc-sheet :global(.foot) { margin-top: 16pt; color: #444; font-size: 9pt; }
+  }
+</style>

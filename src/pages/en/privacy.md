@@ -5,7 +5,7 @@ title: Privacy policy · Juan Garcia Arteaga, ENT
 heading: Privacy policy
 description: How this website handles personal data. The site has no forms, needs no sign-up and uses no analytics or advertising cookies.
 alt: /privacidad/
-updated: 2026-10-22
+updated: 2026-11-30
 ---
 
 This is an English translation provided for convenience. If there is any discrepancy, the [Spanish version](/privacidad/) prevails.
@@ -13,6 +13,7 @@ This is an English translation provided for convenience. If there is any discrep
 ## In short
 
 - This site **has no forms, needs no sign-up and uses no analytics cookies or analytics tools**. If you choose, it only keeps a technical cookie with your light or dark mode preference (see the [cookie policy](/en/cookies/)).
+- The [online hearing check](/en/hearing-check/) runs entirely in your browser: your answers and result are **not sent or stored** anywhere, and they are gone when you close the page.
 - Fonts and code are served from the site itself, with no connections to third-party services. The “Open in maps” link only takes you to Google Maps if you press it.
 - If you phone or write to Instituto Otosur or Hospital Quirónsalud Huelva to book, each centre handles that data under its own privacy policy, not this site.
 - Personal data is only processed if you write to the contact email, plus the minimal technical logs any web server creates when you visit.
@@ -33,6 +34,8 @@ Juan Pablo García Arteaga (Dr. Juan García Arteaga), NIE Z0868950S, C/ Punta U
 
 - Legal basis: legitimate interest in keeping the site secure and working (Art. 6.1.f GDPR).
 - These logs are not used to identify you or to build profiles.
+
+**3. The online hearing check.** The questions, the beeps and the result are all worked out on your own device. Neither your answers nor your result are sent to this site or to anyone else, and they are not stored: they disappear when you close or reload the page. If you choose to print the result or save it as a PDF, that file stays with you.
 
 ## Providers with access to data
 

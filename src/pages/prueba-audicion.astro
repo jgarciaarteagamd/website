@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import HearingCheck from '../components/HearingCheck.astro';
+import { hearingText } from '../i18n/hearing';
+import { paths } from '../i18n/ui';
+
+const t = hearingText.es;
+---
+<Base lang="es" title={t.title} description={t.description} alt={paths.hearing('en')}>
+  <HearingCheck lang="es" />
+</Base>

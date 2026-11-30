@@ -25,6 +25,8 @@ Español en `/` (el idioma en que se busca en Huelva) e inglés en `/en/`.
 
 - Holograma de la cabecera: es el del sitio para pacientes en pequeño, sin interacción y con un vaivén lento. `src/scripts/holo.js` es copia de info; `src/assets/holo-head.bin` es su `src/assets/head.bin` y `src/assets/holo-skeleton.bin` sale de `node scripts/bake-anatomy.mjs assets/atlas.glb <destino> bone` (en info; licencia CC BY-SA, citada en el aviso legal). `src/assets/holo-head.webp` es la foto que se ve mientras carga, sin WebGL o con «reducir movimiento» (`scripts/make-holo-photo.mjs` en info).
 
+- Prueba de audición online (`/prueba-audicion/`, `/en/hearing-check/`): orientativa, no calibrada, y funciona entera en el navegador: no envía ni guarda nada (así lo dice la política de privacidad). Textos en `src/i18n/hearing.ts`; pantallas en `src/components/HearingCheck.astro`; pasos y pitidos en `src/scripts/hearing-check.ts`; motor en `src/lib/hearing/` (generador de tonos, búsqueda de umbral Hughson-Westlake modificada y cálculo del resultado). Viene de la prueba remota de ENT Senses (repositorio entsenses-lab, módulo Hearing), adaptada a esta web: sin cuenta ni bandeja, con «Pedir cita» e impresión del resultado (la hoja impresa añade los niveles estimados para el médico).
+
 El estilo, el logotipo, el cursor y el modo claro/oscuro son copia de info (`src/styles/global.css`, `src/data/mark.js`, `src/scripts/`): si cambian allí, se copian aquí.
 
 ## Desarrollo

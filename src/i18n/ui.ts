@@ -110,14 +110,14 @@ export const ui = {
 
     checkLabel: 'Prueba online gratuita',
     checkTitle: '¿Oyes bien? Compruébalo en 5 minutos',
-    checkText: 'Una prueba de audición desde tu móvil u ordenador, con tus auriculares. Al terminar ves si tu audición parece normal o si conviene hacer una audiometría, y tu resultado me llega de forma anónima.',
+    checkText: 'Una prueba de audición desde tu móvil u ordenador, con tus auriculares. Al terminar ves si tu audición parece normal o si conviene hacer una audiometría. Todo se hace en tu dispositivo: no se envía nada.',
     checkCta: 'Hacer la prueba de audición',
     checkSteps: [
       'Responde unas preguntas sobre cómo oyes en tu día a día.',
       'Ponte los auriculares y pulsa cada vez que oigas un pitido.',
       'Mira tu resultado al momento. Si lo necesitas, pide cita.',
     ],
-    checkNote: 'Es orientativa: no sustituye a una audiometría en consulta. No pide tu nombre ni tus datos de contacto.',
+    checkNote: 'Es orientativa: no sustituye a una audiometría en consulta. Gratuita, sin registro y sin pedir tu nombre ni tus datos.',
     checkShort: 'Haz una prueba orientativa online',
 
     testsLabel: 'Exploración',
@@ -305,14 +305,14 @@ export const ui = {
 
     checkLabel: 'Free online check',
     checkTitle: 'How well do you hear? Find out in 5 minutes',
-    checkText: 'A hearing check on your phone or computer, with your own headphones. At the end you see whether your hearing seems normal or whether an audiometry would be advisable, and your result reaches me anonymously.',
+    checkText: 'A hearing check on your phone or computer, with your own headphones. At the end you see whether your hearing seems normal or whether an audiometry would be advisable. Everything happens on your device: nothing is sent.',
     checkCta: 'Take the hearing check',
     checkSteps: [
       'Answer a few questions about how you hear day to day.',
       'Put on your headphones and press every time you hear a beep.',
       'See your result straight away. If you need to, book a visit.',
     ],
-    checkNote: 'It is only a guide: it does not replace an audiometry in the clinic. It does not ask for your name or contact details.',
+    checkNote: 'It is only a guide: it does not replace an audiometry in the clinic. Free, with no sign-up, and it does not ask for your name or details.',
     checkShort: 'Try a quick online hearing check',
 
     testsLabel: 'Examination',
@@ -423,4 +423,5 @@ export const paths = {
   legal: (lang: Lang) => (lang === 'es' ? '/aviso-legal/' : '/en/legal-notice/'),
   privacy: (lang: Lang) => (lang === 'es' ? '/privacidad/' : '/en/privacy/'),
   cookies: (lang: Lang) => (lang === 'es' ? '/cookies/' : '/en/cookies/'),
+  hearing: (lang: Lang) => (lang === 'es' ? '/prueba-audicion/' : '/en/hearing-check/'),
 };

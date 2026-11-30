@@ -5,12 +5,13 @@ title: Política de privacidad · Juan García Arteaga, ORL
 heading: Política de privacidad
 description: Cómo trata este sitio web los datos personales. El sitio no tiene formularios, no requiere registro y no usa cookies de análisis ni publicidad.
 alt: /en/privacy/
-updated: 2026-10-22
+updated: 2026-11-30
 ---
 
 ## En resumen
 
 - Este sitio **no tiene formularios, no pide registro y no usa cookies de análisis ni herramientas de analítica**. Solo guarda, si lo eliges, una cookie técnica con tu preferencia de modo claro u oscuro (ver la [política de cookies](/cookies/)).
+- La [prueba de audición online](/prueba-audicion/) funciona entera en tu navegador: tus respuestas y tu resultado **no se envían ni se guardan** en ningún sitio, y se borran al cerrar la página.
 - Las fuentes tipográficas y el código se sirven desde el propio sitio, sin conexiones a servicios de terceros. El enlace «Abrir en el mapa» lleva a Google Maps solo si lo pulsas.
 - Si llamas o escribes al Instituto Otosur o al Hospital Quirónsalud Huelva para pedir cita, esos datos los trata cada centro según su propia política de privacidad, no este sitio.
 - Solo se tratan datos personales si escribes al correo de contacto, y los registros técnicos mínimos que genera el servidor al visitar cualquier web.
@@ -31,6 +32,8 @@ Juan Pablo García Arteaga (Dr. Juan García Arteaga), NIE Z0868950S, C/ Punta U
 
 - Base legal: interés legítimo en mantener el sitio seguro y en funcionamiento (art. 6.1.f RGPD).
 - Estos registros no se usan para identificarte ni para elaborar perfiles.
+
+**3. La prueba de audición online.** Las preguntas, los pitidos y el cálculo del resultado se hacen en tu propio dispositivo. Ni tus respuestas ni tu resultado se envían a este sitio ni a terceros, y no se guardan: desaparecen al cerrar o recargar la página. Si decides imprimir o guardar el resultado en PDF, ese archivo queda solo en tu poder.
 
 ## Proveedores con acceso a datos
 

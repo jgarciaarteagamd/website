@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import { ui, paths, otherLang } from '../i18n/ui';
 import {
   SITE_URL, INFO_URL, BIO_URL, LINKEDIN_URL, SCHEMA_DAYS,
-  address, otosur, hospital, sessions, infoUrl, bioUrl, HEARING_CHECK_URL, type Lang,
+  address, otosur, hospital, sessions, infoUrl, bioUrl, type Lang,
 } from '../data/site';
 import holoHead from '../assets/holo-head.webp';
 import hospitalPhoto from '../assets/hospital-quironsalud-huelva.jpg';
@@ -147,7 +147,7 @@ const schema = {
         <p class="label">{t.checkLabel}</p>
         <h2 id="prueba-title">{t.checkTitle}</h2>
         <p>{t.checkText}</p>
-        <a class="button" href={HEARING_CHECK_URL} target="_blank" rel="noopener">{t.checkCta} <span aria-hidden="true">↗</span></a>
+        <a class="button" href={paths.hearing(lang)}>{t.checkCta} <span aria-hidden="true">→</span></a>
       </div>
       <ol class="check-steps">
         {t.checkSteps.map((step, i) => (
@@ -171,7 +171,7 @@ const schema = {
           <h3>{p.info ? <a href={infoUrl(lang, p.info)}>{p.title}</a> : p.title}</h3>
           <p>{p.text}</p>
           {p.check && (
-            <a class="more" href={HEARING_CHECK_URL} target="_blank" rel="noopener">{t.checkShort} <span aria-hidden="true">↗</span></a>
+            <a class="more" href={paths.hearing(lang)}>{t.checkShort} <span aria-hidden="true">→</span></a>
           )}
         </li>
       ))}
