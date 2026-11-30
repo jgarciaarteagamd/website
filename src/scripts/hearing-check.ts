@@ -28,8 +28,11 @@ type QuestionKey = keyof Answers;
 const WINDOW_MS = 1500;
 /** A beep never takes this long: past it the run goes on (audio blocked by the browser). */
 const PRESENT_TIMEOUT_MS = 4000;
-/** Typical presentations per threshold, for the progress bar between finished tones. */
-const PER_TONE = 9;
+/**
+ * Progress inside the tone being searched: it creeps towards the end of that tone's share of the
+ * bar (never past it), so the bar matches "Tone 3 of 8" however many beeps a tone takes.
+ */
+const toneFraction = (beeps: number) => 0.9 * (1 - Math.exp(-beeps / 7));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fill = (s: string, ...v: (string | number)[]) => s.replace(/\{(\d)\}/g, (_, i) => String(v[Number(i)]));
 
@@ -226,11 +229,10 @@ function init(root: HTMLElement) {
     const ears: EarSide[] = ['right', 'left'];
     const total = SEQUENCE.length * ears.length;
     const proc = new ThresholdProcedure({ ears, sequence: SEQUENCE, maxLevel, catchRate: 0.1 });
-    let presented = 0;
     const progress = () => {
       const done = proc.finished;
-      const pct = Math.round(Math.min(0.97, Math.max(done / total, presented / (total * PER_TONE))) * 100);
-      $('[data-test-bar]').style.width = `${pct}%`;
+      const pct = done >= total ? 100 : ((done + toneFraction(proc.currentPresentations)) / total) * 100;
+      $('[data-test-bar]').style.width = `${pct.toFixed(1)}%`;
       $('[data-test-progress]').textContent = fill(t.testProgress, Math.min(done + 1, total), total);
     };
     progress();
@@ -250,7 +252,6 @@ function init(root: HTMLElement) {
       windowOpen = false;
       if (!alive()) return;
       proc.record(responded);
-      presented++;
       progress();
       await sleep(800 + Math.random() * 1000);
     }
@@ -316,7 +317,54 @@ function init(root: HTMLElement) {
     $('[data-result]').replaceChildren(head, ears, ...(reasons ? [reasons] : []));
   }
 
-  /** Printed sheet for the doctor: the result plus the estimated values. */
+  /**
+   * Estimated audiogram for the printed sheet: right ear red circles, left ear blue crosses,
+   * "not heard" as the symbol with an arrow at the top level played. The coloured bands are the
+   * same as the gauge: up to 30 dB good, 30–50 possible loss, over 50 probable loss.
+   */
+  function audiogram(th: ReturnType<typeof thresholdsFromRun>): string {
+    const freqs = [...PTA_FREQUENCIES].sort((x, y) => x - y);
+    const W = 360, H = 230, L = 38, R = 16, T = 22, B = 14;
+    const MIN = -10, MAX = 100;
+    const x = (i: number) => L + ((i + 0.5) * (W - L - R)) / freqs.length;
+    const y = (db: number) => T + ((db - MIN) * (H - T - B)) / (MAX - MIN);
+    const band = (from: number, to: number, color: string) =>
+      `<rect x="${L}" y="${y(from)}" width="${W - L - R}" height="${y(to) - y(from)}" fill="${color}" fill-opacity="0.16"/>`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Instrument Sans, sans-serif" font-size="9">`;
+    svg += band(MIN, 30, '#2fbf8f') + band(30, 50, '#f5b83d') + band(50, MAX, '#ef5a6f');
+    for (let db = MIN; db <= MAX; db += 10) {
+      svg += `<line x1="${L}" x2="${W - R}" y1="${y(db)}" y2="${y(db)}" stroke="#000" stroke-opacity="${db % 20 === 0 ? 0.25 : 0.1}"/>`;
+      if (db % 20 === 0) svg += `<text x="${L - 6}" y="${y(db) + 3}" text-anchor="end" fill="#444">${db}</text>`;
+    }
+    freqs.forEach((f, i) => {
+      svg += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="#000" stroke-opacity="0.1"/>`;
+      svg += `<text x="${x(i)}" y="${T - 8}" text-anchor="middle" fill="#444">${f >= 1000 ? `${f / 1000}k` : f} Hz</text>`;
+    });
+    svg += `<text x="10" y="${(T + H - B) / 2}" transform="rotate(-90 10 ${(T + H - B) / 2})" text-anchor="middle" fill="#444">dB HL est.</text>`;
+    const ears = [
+      { ear: 'right' as const, color: '#c8102e', dx: -3 },
+      { ear: 'left' as const, color: '#1d4ed8', dx: 3 },
+    ];
+    for (const { ear, color, dx } of ears) {
+      const pts = freqs.flatMap((f, i) => {
+        const v = th[ear][f];
+        if (v === undefined) return [];
+        return [{ cx: x(i) + dx, cy: y(v === 'nr' ? maxLevel(f) : v), nr: v === 'nr' }];
+      });
+      const line = pts.filter((p) => !p.nr);
+      if (line.length > 1) svg += `<polyline points="${line.map((p) => `${p.cx},${p.cy}`).join(' ')}" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+      for (const p of pts) {
+        svg +=
+          ear === 'right'
+            ? `<circle cx="${p.cx}" cy="${p.cy}" r="5" fill="#fff" stroke="${color}" stroke-width="1.8"/>`
+            : `<path d="M${p.cx - 4.5} ${p.cy - 4.5}L${p.cx + 4.5} ${p.cy + 4.5}M${p.cx + 4.5} ${p.cy - 4.5}L${p.cx - 4.5} ${p.cy + 4.5}" stroke="${color}" stroke-width="2"/>`;
+        if (p.nr) svg += `<path d="M${p.cx} ${p.cy + 6}v9m-3.5 -3.5l3.5 3.5l3.5 -3.5" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+      }
+    }
+    return svg + '</svg>';
+  }
+
+  /** Printed sheet: the result as the visitor saw it, then the estimated values for the doctor. */
   function renderSheet() {
     const a = state.assessment!;
     const run = state.run!;
@@ -330,7 +378,13 @@ function init(root: HTMLElement) {
       {},
       el('tr', {}, el('th', {}, t.sheetFreq), ...freqs.map((f) => el('th', {}, `${f} Hz`)), el('th', {}, t.sheetPta)),
       ...(['right', 'left'] as const).map((ear) =>
-        el('tr', {}, el('td', {}, t.ears[ear]), ...freqs.map((f) => el('td', {}, cell(th[ear][f]))), el('td', {}, a.pta[ear] === null ? '—' : String(a.pta[ear]))),
+        el(
+          'tr',
+          {},
+          el('td', { class: `ear-${ear}` }, t.ears[ear]),
+          ...freqs.map((f) => el('td', {}, cell(th[ear][f]))),
+          el('td', {}, a.pta[ear] === null ? '—' : String(a.pta[ear])),
+        ),
       ),
     );
     const device = [
@@ -339,24 +393,55 @@ function init(root: HTMLElement) {
     ]
       .filter(Boolean)
       .join(' · ');
-    const answers = QUESTIONS.map((q) => {
-      const o = q.options.find((x) => x.value === state.answers[q.key]);
-      return el('p', {}, `${t.questions[q.key]} `, el('strong', {}, o?.label ?? '—'));
-    });
+    const answers = el(
+      'table',
+      { class: 'answers' },
+      ...QUESTIONS.map((q) => {
+        const o = q.options.find((x) => x.value === state.answers[q.key]);
+        return el('tr', {}, el('td', {}, t.questions[q.key]), el('td', {}, el('strong', {}, o?.label ?? '—')));
+      }),
+    );
+    const shown = a.reasons.filter((r): r is keyof HearingText['reasons'] => r in t.reasons);
+    const recBox = el(
+      'div',
+      { class: `sheet-rec rec-${rec}` },
+      el('h2', {}, rec === 'urgent' ? t.urgentTitle : t.recommendations[rec].title),
+      el('p', {}, rec === 'urgent' ? t.urgentBody : t.recommendations[rec].body),
+      shown.length ? el('ul', {}, ...shown.map((r) => el('li', {}, t.reasons[r]))) : null,
+    );
+    const ears = el(
+      'div',
+      { class: 'sheet-ears' },
+      ...(['right', 'left'] as const).map((ear) =>
+        el(
+          'div',
+          { class: 'sheet-ear' },
+          el('p', {}, el('span', { class: `ear-${ear}` }, t.ears[ear]), el('strong', {}, t.categories[a.category[ear]])),
+          gauge(a.category[ear]),
+        ),
+      ),
+    );
+    const chart = el('div', { class: 'sheet-chart' });
+    chart.innerHTML = audiogram(th); // built here from numbers only
+    const legend = el(
+      'p',
+      { class: 'sheet-legend' },
+      el('span', { class: 'ear-right' }, `○ ${t.ears.right}`),
+      el('span', { class: 'ear-left' }, `✕ ${t.ears.left}`),
+      el('span', {}, `↓ ${t.sheetNr}`),
+    );
     $('[data-sheet]').replaceChildren(
       el('h1', {}, t.sheetTitle),
-      el('p', {}, `${t.sheetDate}: ${date}`),
-      el('h2', {}, rec === 'urgent' ? t.urgentTitle : t.recommendations[rec].title),
-      ...(['right', 'left'] as const).map((ear) => el('p', {}, `${t.ears[ear]}: `, el('strong', {}, t.categories[a.category[ear]]))),
+      el('p', { class: 'sheet-lede' }, t.sheetLede),
+      el('p', { class: 'label' }, `${t.sheetDate}: ${date}`),
+      recBox,
+      ears,
       el('h2', {}, t.sheetForDoctor),
-      el('p', {}, t.sheetNote),
-      table,
-      el('p', {}, fill(t.sheetQuality, run.falsePositives, run.catchTrials)),
-      el('p', {}, `${t.sheetDevice}: ${device || '—'}`),
-      el('p', {}, `${t.sheetFlags}: ${state.flags.length ? state.flags.map((f) => t.flags[f]).join('; ') : t.sheetNone}`),
+      el('p', { class: 'sheet-note' }, t.sheetNote),
+      el('div', { class: 'sheet-doctor' }, el('div', {}, chart, legend), el('div', {}, table, el('p', {}, fill(t.sheetQuality, run.falsePositives, run.catchTrials)), el('p', {}, `${t.sheetDevice}: ${device || '—'}`), el('p', {}, `${t.sheetFlags}: ${state.flags.length ? state.flags.map((f) => t.flags[f]).join('; ') : t.sheetNone}`))),
       el('h2', {}, fill(t.sheetQuestionnaire, a.score)),
-      ...answers,
-      el('p', { class: 'foot' }, t.sheetFooter),
+      answers,
+      el('blockquote', {}, t.disclaimer),
     );
   }
 

@@ -96,6 +96,11 @@ export class ThresholdProcedure {
     return Object.keys(this.results.thresholds.right).length + Object.keys(this.results.thresholds.left).length;
   }
 
+  /** Beeps played so far for the tone being searched (catch trials not counted). */
+  get currentPresentations(): number {
+    return this.search?.presentations ?? 0;
+  }
+
   /** What to play now (null when the procedure has finished). */
   next(): Step | null {
     const s = this.search;
