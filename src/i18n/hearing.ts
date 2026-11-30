@@ -135,7 +135,8 @@ const es = {
   printHint: 'Si pides cita, puedes traer el resultado impreso o en el móvil.',
   repeat: 'Repetir la prueba',
 
-  sheetTitle: 'Prueba de audición online (orientativa, no calibrada)',
+  sheetTitle: 'Prueba de audición online',
+  sheetLede: 'Resultado orientativo, hecho con el móvil u ordenador y los auriculares del paciente, sin calibrar.',
   sheetDate: 'Fecha',
   sheetForDoctor: 'Para el médico',
   sheetNote: 'Niveles ESTIMADOS con el dispositivo del paciente (±15–20 dB), con el volumen ajustado a una conversación cómoda. Lo más fiable: diferencias entre oídos y forma de la curva. No permite descartar una pérdida simétrica.',
@@ -147,7 +148,9 @@ const es = {
   sheetNone: 'Ninguno',
   sheetDevice: 'Auriculares',
   sheetQuality: 'Pulsaciones sin pitido: {0} de {1}',
-  sheetFooter: 'Dr. Juan García Arteaga · Otorrinolaringólogo · jgarciaarteaga.pro',
+  doctorRole: 'Otorrinolaringólogo',
+  specialty: 'Otorrinolaringología',
+  sheetQr: 'Escanea el código para repetir la prueba:',
 };
 
 export type HearingText = typeof es;
@@ -284,7 +287,8 @@ const en: HearingText = {
   printHint: 'If you book a visit, you can bring the result printed or on your phone.',
   repeat: 'Repeat the check',
 
-  sheetTitle: 'Online hearing check (guide only, not calibrated)',
+  sheetTitle: 'Online hearing check',
+  sheetLede: "A guide only, done with the patient's own phone or computer and headphones, not calibrated.",
   sheetDate: 'Date',
   sheetForDoctor: 'For the doctor',
   sheetNote: "ESTIMATED levels on the patient's own device (±15–20 dB), with the volume set to a comfortable conversation. Most reliable: differences between ears and curve shape. A symmetrical loss cannot be ruled out.",
@@ -296,7 +300,9 @@ const en: HearingText = {
   sheetNone: 'None',
   sheetDevice: 'Headphones',
   sheetQuality: 'Presses without a beep: {0} of {1}',
-  sheetFooter: 'Dr. Juan García Arteaga · ENT surgeon · jgarciaarteaga.pro',
+  doctorRole: 'ENT specialist',
+  specialty: 'Ear, Nose and Throat',
+  sheetQr: 'Scan the code to take the check again:',
 };
 
 export const hearingText: Record<Lang, HearingText> = { es, en };
