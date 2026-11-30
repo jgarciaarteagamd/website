@@ -243,9 +243,14 @@ const back = `← ${t.back}`;
   .hc-choices { display: grid; gap: 10px; }
   .hc-choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hc-choices.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hc-choice {
+  /* Also styles the question options, which the script creates (outside Astro's scoped CSS). */
+  .hc :global(.hc-choice) {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
     font: inherit;
     font-weight: 500;
+    line-height: 1.4;
     color: var(--ink);
     background: color-mix(in srgb, var(--holo) 6%, transparent);
     border: 1px solid var(--holo-line);
@@ -253,8 +258,8 @@ const back = `← ${t.back}`;
     text-align: center;
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
   }
-  .hc-choice:hover { border-color: var(--holo); }
-  .hc-choice[aria-pressed='true'] { background: var(--holo); color: var(--void); border-color: var(--holo); }
+  .hc :global(.hc-choice:hover) { border-color: var(--holo); }
+  .hc :global(.hc-choice[aria-pressed='true']) { background: var(--holo); color: var(--void); border-color: var(--holo); }
   .hc-flags { display: grid; gap: 8px; margin-top: 12px; }
   .hc-flag {
     display: flex;
